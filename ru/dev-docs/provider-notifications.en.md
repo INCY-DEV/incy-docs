@@ -70,7 +70,7 @@ When the full `targetSegment.hwid` exactly matches an `adminHwids` entry for one
 
 Details: [admin-hwids.md](admin-hwids.md).
 
-An INCY administrator can also authorize a provider account to send without moderation. These notifications fan out in the background.
+For provider accounts with permission to send without moderation, delivery runs in the background.
 
 ---
 

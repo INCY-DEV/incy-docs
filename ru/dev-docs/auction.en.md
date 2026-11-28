@@ -98,10 +98,6 @@ You can use the available balance to bid or [pay for Premium](premium-billing.md
 
 [@incyhelperbot](https://t.me/incyhelperbot) sends updates about top-ups, displacement, refunds and results. For payment questions, send your invoice number to [support](https://t.me/incydvp). For bid questions, include the round number and the attempt ID from the web panel.
 
-## Administration
-
-Administrators manage the auction through **/admin** in the bot. For rounds with a published hash, the precommitted deadline is protected against changes and early closure.
-
 ## Who will see the ad
 
 INCY users can open the [recommendations channel](https://t.me/recommended_vpn) from the app's server recommendations section.

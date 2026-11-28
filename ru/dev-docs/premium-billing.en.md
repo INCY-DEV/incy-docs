@@ -79,13 +79,3 @@ The bot sends expiry reminders to your linked Telegram account. The up-to-date e
 ## Referral program
 
 In the [Referral program](https://web.incy-panel.com/referral), you can copy a browser or Telegram invitation, check commission activity and request a withdrawal. The panel shows the terms and minimum withdrawal amount for your account.
-
-## Administration
-
-### Via the Telegram bot
-
-The `/admin` command opens administrative tools, including provider records and individual billing terms.
-
-### Via the web panel
-
-The [provider list](https://web.incy-panel.com/admin/providers) lets administrators review pricing, Premium status and expiry, the device limit, the last payment and the Telegram link.
