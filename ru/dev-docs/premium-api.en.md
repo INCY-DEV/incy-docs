@@ -31,7 +31,7 @@ SHA256("example.com") → "a379a6f6eeafb9a55e378c118034e2751e682fab9f2d30ab13d21
 
 ### Response
 
-The server always returns an encrypted response:
+An HTTP `200` response contains the encrypted configuration:
 
 ```json
 {
@@ -42,6 +42,8 @@ The server always returns an encrypted response:
 }
 ```
 
+The server returns an `ETag`. Pass it in `If-None-Match` to get an empty `304` when the configuration is unchanged. HTTP responses carry `Cache-Control: no-store`. Errors such as `400` for invalid `h` and `404` for an unknown or unverified domain are plain JSON.
+
 ### Response fields (after decryption)
 
 | Field | Type | Description |
@@ -49,14 +51,14 @@ The server always returns an encrypted response:
 | `success` | boolean | Whether the request succeeded |
 | `domain` | string | Subscription domain |
 | `isPremium` | boolean | Whether the provider has Premium active |
-| `deviceLimitExceeded` | boolean | The provider's device limit is exceeded (see [Device limits](#device-limits)) |
+| `deviceLimitExceeded` | boolean? | The device was denied Premium under the limit (see [Device limits](#device-limits)) |
 | `logoUrl` | string? | URL of the provider logo |
 | `settings` | object | Provider settings (see below) |
 | `theme` | object | Custom theme (see below) |
 
 ### Rate Limit
 
-30 requests per minute per IP address. When exceeded — a `429` response.
+Back off before retrying after a `429` response.
 
 ---
 
@@ -161,7 +163,9 @@ An arbitrary-color banner inside the subscription card. Used for announcements a
 | Field | Type | Description |
 |---|---|---|
 | `bannerEnabled` | boolean | Show the banner |
-| `bannerText` | string? | Banner text (white on `bannerBgColor`) |
+| `bannerText` | string? | Banner text |
+| `bannerTextColor` | string? | Banner text color in `#RRGGBB` format |
+| `bannerButtonTextColor` | string? | Button label color in `#RRGGBB` format |
 | `bannerButtonText` | string? | Button text (if empty — the button is hidden) |
 | `bannerButtonUrl` | string? | Button URL |
 | `bannerBgColor` | string? | Banner background color (hex, e.g. `"#E53E3E"`, defaults to red) |
@@ -187,6 +191,18 @@ A separate banner for subscriptions expiring in **3 days or less**, or already e
 All seven content/color fields can be overridden via [expiry banner headers](app-management.md#expiry-banner-headers), including the post-expiry renewal reminder. The user subscription's expiry date still comes from `subscription-userinfo`.
 
 Platforms: iOS, Android, Desktop (incy-linux).
+
+In the settings of a verified domain, the provider can submit a separate **Renewal reminders** template for moderation. Once approved and enabled, the template is returned in `settings.retention`. It sets a 1–30 day trigger (`exact` for the selected number of days, `within` for that window), reminder text, a post-expiry banner and an HTTPS renewal link. The individual subscription's expiry date stays on the device.
+
+#### Default values
+
+| Field | Type | Description |
+|---|---|---|
+| `showOnHome` | boolean? | Show the subscription on the home screen |
+| `tunnelDns` | string? | Tunnel DNS servers, for example `1.1.1.1,8.8.8.8` |
+| `tunnelMtu` | number? | Tunnel MTU in the 1280–1500 range |
+
+The client applies these defaults to each subscription until the user sets their own value for the corresponding field.
 
 #### Forced settings
 
@@ -270,9 +286,9 @@ Premium providers have plans with a limit on the number of devices. The limit is
 ### How it works
 
 1. The client sends `hwid=SHA256(rawHwid)` in the configuration request
-2. The server checks whether a device with this `hwidHash` is registered for this provider's domains
-3. If the device is **already registered** — it always gets premium (existing devices are not blocked)
-4. If the device is **not registered** — the server counts the provider's total number of devices:
+2. When Premium is active and a limit is set, the server checks whether the device with this `hwidHash` is registered for the **requested domain**
+3. A device already registered for that domain can use Premium
+4. For a new device-and-domain pair, the server checks the provider's total device count:
    - If `totalDevices < maxDevices` — premium is granted
    - If `totalDevices >= maxDevices` — `isPremium: false` + `deviceLimitExceeded: true` is returned
 
@@ -286,12 +302,9 @@ Premium providers have plans with a limit on the number of devices. The limit is
 
 ### Plans
 
-| Limit | Description |
-| --- | --- |
-| `1000` | Standard plan |
-| `3000` | Medium plan |
-| `6000` | Maximum plan |
-| `null` | Unlimited (no restrictions) |
+A positive integer `maxDevices` sets the limit. `0` and `null` mean unlimited. Choose the limit in [Premium billing](premium-billing.md).
+
+Panel operations such as notifications, domain migration and Refresh all devices have a separate threshold. At 120% of the device limit, the panel returns `403` with code `DEVICE_LIMIT_EXCEEDED`. Enterprise and unlimited accounts are exempt from this threshold.
 
 ---
 
@@ -318,13 +331,13 @@ When a subscription is added, the app registers the device to track active conne
 
 ### Subscription synchronization
 
-The server can set the `subscriptionNeedsSync = true` flag on a device. When this flag is detected, the app:
+For a subscription migration, the server writes the replacement domain to `subscriptionNewDomain` and sets `subscriptionNeedsSync = true` in the device record. The app reads the new domain and uses it to migrate the URL. The [Refresh all devices](#force-refresh) command uses the separate `subscriptionForceRefreshAt` field and refreshes subscriptions at their current URLs.
 
-1. Reads the `subscriptionNewDomain` field from the device document
-2. Updates the subscription URL to the new domain
-3. Clears the `subscriptionNeedsSync` flag
+### Force subscription refresh {#force-refresh}
 
-This lets the provider migrate users to a new domain when the old one is blocked.
+In the [web panel](https://web.incy-panel.com), open **Domains → Refresh all devices**. The command requires active Premium and covers all the provider's verified domains except deleted ones. The panel starts a background job through `POST /api/subscription/force-refresh` with the current account's `providerId`. The job sets `subscriptionForceRefreshAt` to the command time and `subscriptionNeedsSync = true` on the device records. The panel counts devices for which the command was recorded.
+
+On Android/Android TV, Apple and Desktop, the client reads the marker and refreshes each enabled subscription for that domain even if its regular interval has yet to elapse. The client saves received commands locally and marks each one complete after the update is fetched and stored. It retries after errors or interruption when it can run again. Background execution depends on the platform and network availability.
 
 ---
 

@@ -4,7 +4,7 @@ A device hardware identifier used to bind subscriptions to specific devices and 
 
 ## Format
 
-The HWID is a string in UUID format (`8-4-4-4-12`, uppercase) derived from the device's hardware characteristics. A SHA-256 hash of the characteristics is computed (with the salt `incy_hwid_`), and its hex digest is formatted into a UUID. It is the same across all platforms — 36 characters with hyphens, for example `270DD26E-160D-4257-B8AC-654800E12F24`.
+The HWID is an uppercase string in UUID format (`8-4-4-4-12`). The client uses the first 32 characters of a SHA-256 hex digest. The input identifier depends on the platform. All platforms use the same 36-character format, for example `270DD26E-160D-4257-B8AC-654800E12F24`.
 
 ## Generation per platform
 
@@ -29,8 +29,9 @@ deviceId = SHA256("androidId|manufacturer|model|brand|device|product|board|hardw
 hwid = hashToUuid(SHA256("incy_hwid_" + deviceId))   // hex → UUID 8-4-4-4-12
 ```
 
-**Result:** UUID (36 characters, uppercase)
-**Storage:** EncryptedSharedPreferences (persists across reinstall)
+If `ANDROID_ID` is missing or unusable, the app generates a random `deviceId` for that installation and derives the HWID from it. Clearing app data or reinstalling can change that HWID.
+
+**Storage:** `deviceId` and HWID in EncryptedSharedPreferences.
 
 ### Desktop (Linux)
 
@@ -39,7 +40,7 @@ hwid = hashToUuid(SHA256("incy_hwid_" + deviceId))   // hex → UUID 8-4-4-4-12
 | Component | Source |
 |---|---|
 | Machine ID | `/etc/machine-id` |
-| Hostname | `InetAddress.getLocalHost().hostName` |
+| Hostname | `HOSTNAME` or the contents of `/etc/hostname` |
 | OS | `System.getProperty("os.name")` |
 | Architecture | `System.getProperty("os.arch")` |
 | User | `System.getProperty("user.name")` |
@@ -51,7 +52,7 @@ hwid = hashToUuid(SHA256("incy_hwid_" + deviceId))   // hex → UUID 8-4-4-4-12
 | Component | Source |
 |---|---|
 | Machine GUID | `HKLM\SOFTWARE\Microsoft\Cryptography\MachineGuid` |
-| Hostname | `InetAddress.getLocalHost().hostName` |
+| Hostname | `COMPUTERNAME` |
 | OS | `System.getProperty("os.name")` |
 | Architecture | `System.getProperty("os.arch")` |
 | User | `System.getProperty("user.name")` |
@@ -63,7 +64,7 @@ hwid = hashToUuid(SHA256("incy_hwid_" + deviceId))   // hex → UUID 8-4-4-4-12
 ```
 
 **Result:** UUID (36 characters, uppercase)
-**Storage:** file `{configDir}/device_id`
+**Storage:** the source ID in `{configDir}/device_id` and the resulting HWID in `{configDir}/hwid`.
 
 ### iOS
 
@@ -81,7 +82,8 @@ hwid = hashToUuid(SHA256(raw))   // hex → UUID 8-4-4-4-12
 ```
 
 **Result:** UUID (36 characters, uppercase)
-**Storage:** Keychain (persists even when the app is deleted)
+
+On iOS and tvOS, a random UUID is used as input when the vendor ID is unavailable. The app saves the resulting HWID in Keychain and uses it while the stored value is available.
 
 > The format is the same on all platforms — a UUID from a SHA-256 hash. `shortHWID` (the first 8 characters) is used only for display.
 
@@ -106,7 +108,7 @@ When requesting the provider configuration, the client passes the HWID hash:
 GET /api/subscription/config?h=<domainHash>&hwid=<sha256(hwid)>
 ```
 
-The server uses `hwidHash` to check whether the device is registered with this provider and to decide whether to grant premium status within the [device limit](premium-api.md#device-limits).
+The server checks the `hwidHash` and domain hash pair and considers the provider's total device count when applying the [device limit](premium-api.md#device-limits).
 
 ### The `hwidHash` field in registration
 

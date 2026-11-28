@@ -20,7 +20,7 @@ https://gitmcp.io/INCY-DEV/incy-docs
 claude mcp add --transport http incy-docs https://gitmcp.io/INCY-DEV/incy-docs
 ```
 
-### Cursor / Codex / другие клиенты
+### Cursor и клиенты с JSON-конфигом {#cursor--codex--другие-клиенты}
 
 Добавьте сервер в MCP-конфиг клиента:
 
@@ -34,6 +34,12 @@ claude mcp add --transport http incy-docs https://gitmcp.io/INCY-DEV/incy-docs
 }
 ```
 
+### Codex
+
+```bash
+codex mcp add incy-docs --url https://gitmcp.io/INCY-DEV/incy-docs
+```
+
 После подключения ИИ получает инструменты для поиска и чтения документации INCY. Например, на запрос «сделай интеграцию: скрой URL подписки и добавь баннер» ассистент сам найдёт заголовки `hide-url`, `banner-text` в документации и применит их корректно.
 
 ## Способ 2. llms.txt
@@ -43,7 +49,7 @@ claude mcp add --transport http incy-docs https://gitmcp.io/INCY-DEV/incy-docs
 | Файл | Что внутри |
 | --- | --- |
 | [`llms.txt`](https://docs.incy.cc/llms.txt) | Индекс: список всех разделов документации со ссылками и кратким описанием |
-| [`llms-full.txt`](https://docs.incy.cc/llms-full.txt) | Полная документация одним файлом (весь текст) |
+| [`llms-full.txt`](https://docs.incy.cc/llms-full.txt) | Полная русская версия документации одним файлом |
 
 Просто дайте ассистенту ссылку `https://docs.incy.cc/llms-full.txt` — он получит всю документацию сразу.
 
@@ -54,4 +60,4 @@ claude mcp add --transport http incy-docs https://gitmcp.io/INCY-DEV/incy-docs
 - «Как настроить фрагментацию и domain fronting через Premium API?»
 - «Собери пример полного Xray-конфига с маршрутизацией для INCY»
 
-Документация двуязычная (RU по умолчанию, EN — версии с суффиксом), и llms.txt/GitMCP обновляются автоматически при каждом изменении документации.
+На сайте доступны русский и английский. Индекс и полный текст обновляются при публикации сайта. GitMCP читает исходники из GitHub.

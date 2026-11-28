@@ -203,12 +203,13 @@ hy2://password@host:port?params#name?serverDescription=base64
 | `alpn` | ALPN | Протоколы через запятую |
 | `obfs` | hy2Obfs | Тип обфускации |
 | `obfs-password` | hy2ObfsPassword | Пароль обфускации (URL-encoded) |
+| `fm` | finalmask | JSON для `streamSettings.finalmask` (URL-encoded) |
 | `up` | hy2UpMbps | Скорость загрузки (Mbps) |
 | `down` | hy2DownMbps | Скорость скачивания (Mbps) |
-| `mport` | portHopping | Port hopping: список портов/диапазонов, напр. `443,5000-6000` (алиас: `ports`) |
-| `mportHopInt` | portHoppingInterval | Интервал переключения портов, сек (алиас: `portHopInt`) |
+| `mport` | portHopping | Port hopping: список портов/диапазонов, напр. `443,5000-6000` (на Apple также `ports`) |
+| `mportHopInt` | portHoppingInterval | Интервал переключения портов, сек (на Apple также `portHopInt`) |
 
-> Desktop-клиент port hopping не поддерживает — использует только первый порт.
+> Для переключения портов на Android и Apple передавайте `mport` явно. Desktop использует первый порт из адресной части share-ссылки.
 
 ### Мульти-портовый формат
 

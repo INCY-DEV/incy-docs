@@ -51,8 +51,8 @@ amneziawg://<base64url-conf>#Server6
 **Массив полных xray-конфигов:**
 ```json
 [
-    { "outbounds": [...], "routing": {...} },
-    { "outbounds": [...], "routing": {...} }
+    { "inbounds": [], "outbounds": [...], "routing": {...} },
+    { "inbounds": [], "outbounds": [...], "routing": {...} }
 ]
 ```
 
@@ -287,7 +287,7 @@ vless://00000000-0000-4000-8000-000000000002@mobile.example.com:443?encryption=n
 | `profile-title` | string | Имя подписки (до 25 символов). Поддерживает base64 |
 | `subscription-name` | string | Альтернатива `profile-title` (fallback) |
 | `profile-description` | string | Описание подписки. Поддерживает base64 |
-| `profile-update-interval` | int | Интервал обновления в часах |
+| `profile-update-interval` | int | [Интервал конкретной подписки](app-management.md#subscription-update-interval) в часах |
 | `routing-geo-update-interval` | int | Интервал обновления геофайлов в часах (`0`–`8760`); локальный выбор имеет приоритет. См. [автообновление геофайлов](routing.md#geo-auto-update) |
 | `subscription-userinfo` | string | Статистика трафика и срок действия |
 | `support-url` | URL | Ссылка на поддержку |
@@ -325,7 +325,7 @@ vless://00000000-0000-4000-8000-000000000002@mobile.example.com:443?encryption=n
 | `server-address-resolve-enable` | `1`/`0` | Предварительный DNS-резолв адреса сервера через DoH |
 | `server-address-resolve-dns-domain` | URL | URL DoH-сервера |
 | `server-address-resolve-dns-ip` | IP | IP DoH-сервера (bootstrap) |
-| `no-limit-enabled` | `1`/`0` | (iOS) Память-экономный режим Network Extension (держит фоновый процесс под лимитом iOS 50 МБ). Только включает |
+| `no-limit-enabled` | `1`/`0` | (iOS) Значение `1` включает режим экономии памяти Network Extension |
 | `per-app-proxy-enable` | `1`/`0` | (только Android) Включить per-app режим |
 | `per-app-proxy-mode` | `bypass` / `proxy` | (только Android) Режим per-app |
 | `per-app-proxy-list` | CSV / URL | (только Android) Список package names |

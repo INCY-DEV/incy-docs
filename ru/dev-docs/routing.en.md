@@ -1,6 +1,6 @@
 # Routing
 
-The application supports configuring traffic routing through routing profiles. The application ships with preinstalled geo files so it works right after installation. Updates happen when the profile is updated or manually.
+The application supports configuring traffic routing through routing profiles. The application ships with preinstalled geo files so it works right after installation. Geo files can refresh when the profile changes, on demand, or on a [separate schedule](#geo-auto-update).
 
 ## Adding profiles
 
@@ -233,30 +233,9 @@ Example contents of `geoip.dat.sha256`:
 
 ## Trimming geo files (chunk files)
 
-Full geoip/geosite files weigh tens of megabytes. If a profile uses only a limited subset of `geoip:`/`geosite:` tags, the client can trim the downloaded files down to the entries actually needed.
+<span id="profile-field"></span><span id="when-to-use"></span>
 
-### Profile field
-
-| Field            | Type     | Description                                                                                                            |
-|-----------------|---------|---------------------------------------------------------------------------------------------------------------------|
-| `useChunkFiles` | boolean | If `true` — the client calls the internal `CutGeoData()` after downloading and keeps only the tags referenced in the rules |
-
-- **By default** `false` on all platforms — backward compatibility with old profiles.
-- **Android / iOS** implement trimming via the built-in Go module `incycore.CutGeoData()` (protobuf parsing of geoip/geosite and discarding unneeded entries).
-- **Desktop (Linux / Windows)** still uses full files — `useChunkFiles` is ignored; the xray process works with the untrimmed `.dat`.
-- After trimming, the hash is recomputed locally and saved in the profile — a re-download will not start until the source `.sha256` on the server changes.
-
-### When to use
-
-Enable it if:
-
-- Few geo tags are used in `proxy` / `direct` / `block` (for example, only `geoip:ru`, `geoip:cn`, `geosite:google`).
-- Users complain about memory when loading heavy lists.
-
-Do not enable it if:
-
-- The profile uses many tags — trimming gives no benefit.
-- There are custom geosite files with a non-standard layout — the client may not recognize the structure.
+INCY uses complete `geoip.dat` and `geosite.dat` files on Apple platforms, Android, and Desktop. Clients still accept the legacy `UseChunkFiles` field in existing profiles. Companion `.sha256` files let clients validate geo downloads and avoid fetching unchanged files.
 
 ## Per-profile geo file auto-update {#geo-auto-update}
 

@@ -13,14 +13,16 @@ Technical documentation for integrating with the INCY app.
 
 ### Routing
 
-- [Routing](routing.md) — routing profiles, geo files, rules, chunk-file trimming
+- [Routing](routing.md) — profiles, rules, DNS and geo-file updates
 - [Autorouting](autorouting.md) — profiles with auto-update by URL
 
 ### Integration
 
-- [Deep Links](deep-links.md) — controlling the app through links (including encrypted `incy://crypt1/<payload>` for anti-grep forwarding)
+- [Deep Links](deep-links.md) — control the app through links, including encrypted `incy://crypt1/<payload>`
+- [Sending a subscription to TV](tv-relay.md) — pair a TV and import a subscription
 - [HWID](hwid.md) — hardware device identifier
 - [Premium API](premium-api.md) — encrypted provider config API, device limits, fallback domains (`fallbackHosts`)
+- [Docs for AI (MCP)](ai-mcp.md) — access the reference from developer tools
 
 ### Provider settings
 
@@ -30,8 +32,8 @@ Technical documentation for integrating with the INCY app.
 
 ### Premium and billing
 
-- [Premium billing](premium-billing.md) — plans, payment methods, account linking, subscription management
-- [VPN Auction](auction.md) — weekly auction for placement in the recommendations channel
+- [Premium billing](premium-billing.md) — web checkout and renewals, Payred, Telegram linking, Mini App and referrals
+- [VPN Auction](auction.md) — web bidding and balance, ads and SHA-256 deadline verification
 
 ### Examples
 

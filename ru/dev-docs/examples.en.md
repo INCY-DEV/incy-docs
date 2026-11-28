@@ -150,7 +150,7 @@ vless://uuid@server1:443?security=tls#NL
 vless://uuid@server2:443?security=tls#DE
 ```
 
-In this example, `profile-title` is taken from the header (`VPN Pro`), while `support-url` and `profile-update-interval` come from the subscription body.
+In this example, `profile-title` is taken from the header (`VPN Pro`), while `support-url` and `profile-update-interval` come from the subscription body. The 6-hour interval applies to this subscription. See [how the client schedules refresh](app-management.md#subscription-update-interval).
 
 ---
 

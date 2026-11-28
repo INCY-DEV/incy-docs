@@ -13,7 +13,9 @@ The application handles links with any registered scheme (`incy://`, etc.). Dire
 | `://connect` or `://open` | Connect the VPN |
 | `://disconnect` or `://close` | Disconnect the VPN |
 | `://toggle` | Toggle the VPN state |
-| `://status` | Open the application (show status) |
+| `://status` | Open the app and show its status on iOS, iPadOS, and Android |
+
+On Desktop, when `incy://connect` launches the app, INCY restores the saved selection before connecting. A usable server is required.
 
 ## Importing configurations
 

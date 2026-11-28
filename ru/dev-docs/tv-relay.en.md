@@ -46,8 +46,8 @@ key: it only sees public values from which the secret cannot be recovered.
 !!! info "Why 8 characters is enough"
     Short codes usually mean weak protection. Not here: even with the traffic
     captured, an attacker **cannot brute-force the code on their own machine**.
-    Every attempt requires contacting the server, and the server allows only
-    5 attempts before destroying the code.
+    Each attempt to read the parameters requires a server request. The server
+    allows five such requests per code and destroys the code on the sixth.
 
     That is why typing the code manually is as safe as scanning the QR — in
     both cases only the code travels, and the key is computed on the devices.
@@ -60,7 +60,7 @@ key: it only sees public values from which the secret cannot be recovered.
 |---|---|---|
 | Subscription link | **no** | encrypted, server has no key |
 | Provider name | **no** | inside the same ciphertext |
-| Device IP addresses | **no** | not written to storage or logs |
+| Device IP addresses | Up to 60 seconds | used for request rate limiting |
 | Transfer history | **no** | record deleted right after delivery |
 | Two blobs of bytes | 5 minutes | then removed automatically |
 
@@ -71,12 +71,7 @@ so they simply do not exist.
 
 ## Local transfer without the internet
 
-When the phone and TV are on the same Wi-Fi, the app uses a **direct connection**
-(Bonjour, `_incy-tv._tcp`) — the data never leaves the home network and never
-touches the server.
-
-The relay kicks in only when a direct connection is impossible. The user is not
-shown the difference — it just works either way.
+On the same local network, the apps can transfer directly over TCP. They use the Bonjour service types `_incy-tv._tcp` and `_incyvpn._tcp` to discover TVs. The phone confirms a direct transfer when the TV acknowledges it. When both paths are available, the app reports one result from the local or relay transfer.
 
 ---
 
@@ -118,11 +113,10 @@ GET /pair/K7M2XQ4P
 |---|---|
 | `200` | parameters retrieved |
 | `404` | code missing or expired |
-| `429` | attempt limit exceeded, code destroyed |
+| `429` | `too_many_attempts` means the code was destroyed; `rate_limited` means the IP request limit was hit |
 
 !!! warning "Every call counts as an attempt"
-    This is the brute-force protection. After 5 calls the code burns —
-    do not poll this endpoint in a loop.
+    Each `GET /pair/{code}` request uses one attempt. Keep the returned parameters for the duration of the transfer.
 
 ### Send the subscription
 
@@ -156,7 +150,7 @@ GET /pair/K7M2XQ4P/result
 
 ### Service endpoints
 
-`GET /healthz` — is the service alive. `GET /readyz` — is it ready to serve.
+`GET /healthz` checks whether the service responds. `GET /readyz` checks storage availability and returns `503` with `Retry-After: 2` when storage is unavailable.
 
 ---
 
@@ -245,68 +239,7 @@ without hand-written bindings.
 
 ## Example: Python bot
 
-Sending a subscription to a user's TV by the code they typed.
-
-```python
-import base64, json, secrets, httpx
-from nacl.bindings import (
-    crypto_core_ristretto255_from_hash,
-    crypto_core_ristretto255_scalar_random,
-    crypto_scalarmult_ristretto255,
-)
-from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from cryptography.hazmat.primitives import hashes
-import hashlib
-
-BASE = "https://check.incytv.com"
-DSI = b"CPace255-INCY-TVRELAY-v1"
-
-b64d = lambda s: base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
-b64e = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
-
-
-def send_subscription(code: str, url: str, name: str) -> None:
-    # 1. Read the TV parameters. This counts as an attempt — do not retry
-    #    on failure, the code burns after 5 of them.
-    r = httpx.get(f"{BASE}/pair/{code}", timeout=10)
-    if r.status_code == 404:
-        raise ValueError("code not found or expired")
-    if r.status_code == 429:
-        raise ValueError("code locked after failed attempts")
-    r.raise_for_status()
-    sid, ya = b64d(r.json()["sid"]), b64d(r.json()["ya"])
-
-    # 2. Derive the shared key from the code — the server cannot do this.
-    generator = crypto_core_ristretto255_from_hash(
-        hashlib.sha512(DSI + code.encode() + sid).digest()
-    )
-    scalar = crypto_core_ristretto255_scalar_random()
-    yb = crypto_scalarmult_ristretto255(scalar, generator)
-    shared = crypto_scalarmult_ristretto255(scalar, ya)
-
-    lo, hi = sorted([ya, yb])          # same point order on both sides
-    key = HKDF(hashes.SHA256(), 32, sid, DSI).derive(shared + lo + hi)
-
-    # 3. Encrypt and send.
-    payload = json.dumps(
-        {"v": 1, "type": "subscription", "url": url, "name": name}
-    ).encode()
-    nonce = secrets.token_bytes(12)
-    # nonce идёт первыми 12 байтами ct — отдельного поля нет.
-    ct = nonce + ChaCha20Poly1305(key).encrypt(nonce, payload, None)
-
-    resp = httpx.post(
-        f"{BASE}/pair/{code}/send",
-        json={"yb": b64e(yb), "ct": b64e(ct)},
-        timeout=10,
-    )
-    if resp.status_code == 409:
-        raise ValueError("a subscription was already sent to this code")
-    resp.raise_for_status()
-```
-
-Dependencies: `pynacl`, `cryptography`, `httpx`.
+For a Python implementation, use libsodium bindings that expose Ristretto255. PyNaCl lacks those bindings. Check the test vector above and use the [Node.js example](#example-nodejs-bot) as a reference for the requests and ciphertext format.
 
 ---
 
@@ -328,7 +261,12 @@ export async function sendSubscription(code, url, name) {
   // 1. TV parameters (one attempt — the per-code limit is 5).
   const r = await fetch(`${BASE}/pair/${code}`);
   if (r.status === 404) throw new Error('code not found or expired');
-  if (r.status === 429) throw new Error('code locked');
+  if (r.status === 429) {
+    const { error } = await r.json().catch(() => ({}));
+    throw new Error(error === 'too_many_attempts'
+      ? 'get a fresh code from the TV'
+      : 'too many requests, try again later');
+  }
   if (!r.ok) throw new Error(`relay returned ${r.status}`);
   const { sid: sidB64, ya: yaB64 } = await r.json();
   const sid = b64d(sidB64); const ya = b64d(yaB64);
@@ -353,7 +291,7 @@ export async function sendSubscription(code, url, name) {
   ));
   const nonce = randomBytes(12);
   const cipher = createCipheriv('chacha20-poly1305', key, nonce, { authTagLength: 16 });
-  // nonce первыми 12 байтами ct — отдельного поля нет.
+  // The nonce occupies the first 12 bytes of ct.
   const ct = Buffer.concat([
     nonce, cipher.update(payload), cipher.final(), cipher.getAuthTag(),
   ]);
@@ -378,8 +316,7 @@ does not include Ristretto255 functions).
 **`404` on every request.** The code expired — it lives 5 minutes. Ask the user
 to reopen the add-subscription screen on the TV.
 
-**`429` on the very first call.** Someone was already guessing this code and it
-was destroyed. A fresh code from the TV is needed.
+**`429` when reading parameters.** Get a fresh code from the TV for `too_many_attempts`. Back off between requests for `rate_limited`.
 
 **TV says "invalid code".** The MAC did not match: either the code was mistyped,
 or your crypto implementation diverges. Check the test vector.
@@ -389,6 +326,8 @@ one-shot.
 
 **Empty `204` from `/result`.** That is normal: the sender has not posted yet.
 Repeat the request; the connection is held for up to 30 seconds.
+
+**`503` from `/result`.** Wait for the `Retry-After` delay and retry while the code is valid. If the transfer times out, start a new session with a fresh code.
 
 ---
 
@@ -403,8 +342,7 @@ npm install
 REDIS_URL=redis://localhost:6379 npm start
 ```
 
-Redis is the only dependency. The repository ships Kubernetes manifests and a
-`Dockerfile`.
+Local development requires Node.js 22 and Redis. The repository includes a `Dockerfile` and a Docker Compose configuration.
 
 The app uses `check.incytv.com` by default; your own relay address is set in the
 build configuration.

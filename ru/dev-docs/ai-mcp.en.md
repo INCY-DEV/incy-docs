@@ -20,7 +20,7 @@ https://gitmcp.io/INCY-DEV/incy-docs
 claude mcp add --transport http incy-docs https://gitmcp.io/INCY-DEV/incy-docs
 ```
 
-### Cursor / Codex / other clients
+### Cursor and clients with a JSON config {#cursor--codex--other-clients}
 
 Add the server to the client's MCP config:
 
@@ -34,6 +34,12 @@ Add the server to the client's MCP config:
 }
 ```
 
+### Codex
+
+```bash
+codex mcp add incy-docs --url https://gitmcp.io/INCY-DEV/incy-docs
+```
+
 Once connected, the AI gets tools to search and read the INCY docs. For example, given "build an integration: hide the subscription URL and add a banner", the assistant will find the `hide-url` and `banner-text` headers in the docs and apply them correctly.
 
 ## Option 2. llms.txt
@@ -43,7 +49,7 @@ For tools that support the [llms.txt](https://llmstxt.org) standard, we publish 
 | File | Contents |
 | --- | --- |
 | [`llms.txt`](https://docs.incy.cc/llms.txt) | Index: every documentation section with links and a short description |
-| [`llms-full.txt`](https://docs.incy.cc/llms-full.txt) | The entire documentation in one file (full text) |
+| [`llms-full.txt`](https://docs.incy.cc/llms-full.txt) | The complete Russian documentation in one file |
 
 Just give the assistant the `https://docs.incy.cc/llms-full.txt` link and it gets the whole documentation at once.
 
@@ -54,4 +60,4 @@ Just give the assistant the `https://docs.incy.cc/llms-full.txt` link and it get
 - "How do I configure fragmentation and domain fronting via the Premium API?"
 - "Build an example full Xray config with routing for INCY"
 
-The documentation is bilingual (RU by default, EN as suffixed copies), and llms.txt / GitMCP update automatically whenever the documentation changes.
+The site is available in Russian and English. The index and full text are regenerated when the site is published. GitMCP reads sources from GitHub.

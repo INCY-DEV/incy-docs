@@ -39,12 +39,12 @@ If the targeting specifies a **specific HWID** and that HWID is present in the `
 
 This is needed for debugging your own notifications: the provider sends a test to their own personal device and sees the result instantly.
 
-> **Important:** auto-approve only triggers when `targetSegment.hwid` is set **and** matches one of the `adminHwids`. Notifications without an HWID target or to someone else's HWID still go through moderation. See more in [provider-notifications.md](provider-notifications.md).
+Use the full HWID in `targetSegment.hwid` to auto-approve a test. Other targets go through standard moderation unless INCY has separately authorized the account to send without it. See [Provider push notifications](provider-notifications.md).
 
 ---
 
 ## Hygiene
 
-- Keep only your own devices in `adminHwids`. Admin access grants a bypass of push notification moderation — a random stranger's HWID could spam the rest of your subscribers.
-- A device's HWID changes after a factory reset or OS reinstall — the `adminHwids` list needs to be updated.
-- Removing an HWID from the list takes effect the next time the device fetches its config (typically 1–5 minutes, depending on cache).
+- Keep only your own devices in `adminHwids`. An entry grants local config editing and lets the provider send unmoderated tests to that HWID.
+- A reset or reinstall can change the HWID. Copy the current value from the app settings.
+- Removing an HWID revokes local config editing when the device fetches the updated provider configuration.

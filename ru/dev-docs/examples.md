@@ -150,7 +150,7 @@ vless://uuid@server1:443?security=tls#NL
 vless://uuid@server2:443?security=tls#DE
 ```
 
-В этом примере `profile-title` берётся из заголовка (`VPN Pro`), а `support-url` и `profile-update-interval` — из тела подписки.
+В этом примере `profile-title` берётся из заголовка (`VPN Pro`), а `support-url` и `profile-update-interval` — из тела подписки. Интервал 6 часов относится только к этой подписке. См. [как клиент планирует обновление](app-management.md#subscription-update-interval).
 
 ---
 

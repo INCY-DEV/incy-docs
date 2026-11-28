@@ -203,12 +203,13 @@ hy2://password@host:port?params#name?serverDescription=base64
 | `alpn` | ALPN | Comma-separated protocols |
 | `obfs` | hy2Obfs | Obfuscation type |
 | `obfs-password` | hy2ObfsPassword | Obfuscation password (URL-encoded) |
+| `fm` | finalmask | JSON for `streamSettings.finalmask` (URL-encoded) |
 | `up` | hy2UpMbps | Upload speed (Mbps) |
 | `down` | hy2DownMbps | Download speed (Mbps) |
-| `mport` | portHopping | Port hopping: list of ports/ranges, e.g. `443,5000-6000` (alias: `ports`) |
-| `mportHopInt` | portHoppingInterval | Port switch interval, seconds (alias: `portHopInt`) |
+| `mport` | portHopping | Port hopping: list of ports/ranges, e.g. `443,5000-6000` (also `ports` on Apple platforms) |
+| `mportHopInt` | portHoppingInterval | Port switch interval, seconds (also `portHopInt` on Apple platforms) |
 
-> The Desktop client does not support port hopping — it uses only the first port.
+> For port hopping on Android and Apple platforms, include `mport` explicitly. Desktop uses the first port in the share link’s address.
 
 ### Multi-port format
 

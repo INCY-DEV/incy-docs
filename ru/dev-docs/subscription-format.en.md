@@ -51,8 +51,8 @@ amneziawg://<base64url-conf>#Server6
 **Array of full xray configs:**
 ```json
 [
-    { "outbounds": [...], "routing": {...} },
-    { "outbounds": [...], "routing": {...} }
+    { "inbounds": [], "outbounds": [...], "routing": {...} },
+    { "inbounds": [], "outbounds": [...], "routing": {...} }
 ]
 ```
 
@@ -287,7 +287,7 @@ This is a **metadata fragment**, not a complete configuration: add `remarks` to 
 | `profile-title` | string | Subscription name (up to 25 characters). Supports base64 |
 | `subscription-name` | string | Alternative to `profile-title` (fallback) |
 | `profile-description` | string | Subscription description. Supports base64 |
-| `profile-update-interval` | int | Update interval in hours |
+| `profile-update-interval` | int | [Per-subscription interval](app-management.md#subscription-update-interval) in hours |
 | `routing-geo-update-interval` | int | Geo file refresh interval in hours (`0`–`8760`); local choice takes precedence. See [geo auto-update](routing.md#geo-auto-update) |
 | `subscription-userinfo` | string | Traffic statistics and expiration |
 | `support-url` | URL | Support link |
@@ -325,7 +325,7 @@ This is a **metadata fragment**, not a complete configuration: add `remarks` to 
 | `server-address-resolve-enable` | `1`/`0` | Pre-resolve the server address via DoH |
 | `server-address-resolve-dns-domain` | URL | DoH server URL |
 | `server-address-resolve-dns-ip` | IP | DoH server IP (bootstrap) |
-| `no-limit-enabled` | `1`/`0` | (iOS) Memory-saving Network Extension mode (keeps the background process under the iOS 50 MB cap). Only enables |
+| `no-limit-enabled` | `1`/`0` | (iOS) A value of `1` enables the Network Extension memory-saving mode |
 | `per-app-proxy-enable` | `1`/`0` | (Android only) Enable per-app mode |
 | `per-app-proxy-mode` | `bypass` / `proxy` | (Android only) Per-app mode |
 | `per-app-proxy-list` | CSV / URL | (Android only) List of package names |

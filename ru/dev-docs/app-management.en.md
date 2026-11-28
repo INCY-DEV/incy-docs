@@ -61,21 +61,25 @@ profile-description: Быстрые серверы в Европе
 
 Supports base64: `profile-description: base64:...`
 
-### Subscription Update Interval
+### Subscription Update Interval {#subscription-update-interval}
 
-The automatic subscription update interval in hours. The value must be a multiple of one hour.
+`profile-update-interval` sets the interval for one subscription in hours. Send a positive integer.
 
-**Header:**
-
-```
+```http
 profile-update-interval: 6
 ```
 
-**In the subscription body:**
+For text subscriptions, you can send `#profile-update-interval: 6` in the response body. The HTTP header takes precedence.
 
-```
-#profile-update-interval: 6
-```
+With automatic refresh enabled, the app schedules each enabled subscription from its last successful refresh. A local user choice takes precedence. Subscriptions without their own interval use the app-wide interval. Android and Android TV save the provider's value at the first successful refresh. On Apple platforms and Desktop, a later provider interval is applied on refresh according to the user's local choice.
+
+Android and Android TV use WorkManager. On iOS, iPadOS, and tvOS, the system scheduler controls background launches. Timing depends on the OS and network availability. Desktop keeps its schedule while the app is running, including in the tray. A temporary failure keeps the previous server list and defers the retry for that subscription. A `404` or `410` can indicate that the provider has removed the subscription.
+
+### Provider-requested refresh {#provider-subscription-refresh}
+
+The **Refresh all** command in the Premium panel’s **Domains** section applies to enabled subscriptions associated with the provider's verified domains. The client checks for the request on launch, on returning to the app, and at periodic checks. Mobile platforms may also pick it up during an OS-granted background launch.
+
+Once received, the request can refresh a subscription ahead of its ordinary schedule. Each subscription acknowledges the request after fetching and saving its own result. A temporary failure leaves the request pending.
 
 ### Geo file update interval
 
@@ -179,7 +183,7 @@ vless://uuid@server:443#Server
 | `new-url` | — | HTTPS URL | — | Migrate this subscription: replace full URL; HTTP only |
 | `profile-title` | `subscription-name`, `content-disposition` | text / `base64:...` | ✅ | Subscription name |
 | `profile-description` | — | text / `base64:...` | — | Subscription description |
-| `profile-update-interval` | — | number (hours) | ✅ | Update interval |
+| `profile-update-interval` | — | positive integer hours | ✅ | [Per-subscription interval](#subscription-update-interval) |
 | `routing-geo-update-interval` | — | integer hours (0–8760) | ✅ | Per-profile geo file auto-update; 0 disables it |
 | `subscription-userinfo` | — | `key=value;...` | — | Traffic statistics |
 | `sort-order` | — | `none` / `ping` / `name` | — | Server sort order (per-subscription on iOS/Android; global on Desktop) |
@@ -188,7 +192,7 @@ vless://uuid@server:443#Server
 | `profile-web-page-url` | `homepage` | URL | ✅ | Website link |
 | `announce` | — | text / `base64:...` | ✅ | Announcement text |
 | `announce-url` | — | URL | ✅ | Announcement link |
-| `autorouting` | — | URL | ✅ | Auto-updated routing profile |
+| `autorouting` | — | `incy://autorouting/onadd/{url}` or `incy://autorouting/add/{url}` | ✅ | Auto-updated routing profile |
 | `routing` | — | base64 / link / `off` | ✅ | Routing profile; the value `off` disables built-in routing |
 | `premium-url` | — | URL | — | "Premium" link (in the subscription card, see below) |
 | `banner-text` | — | text / `base64:...` | — | Banner text (overrides the panel, see below) |
@@ -219,7 +223,7 @@ vless://uuid@server:443#Server
 | `server-address-resolve-enable` | — | `1` / `0` | — | Pre-resolve the server address via DoH |
 | `server-address-resolve-dns-domain` | — | URL | — | DoH server URL |
 | `server-address-resolve-dns-ip` | — | IP | — | DoH server IP (bootstrap) |
-| `no-limit-enabled` | — | `1` / `0` | — | (iOS) Enable the memory-tight Network Extension mode — keeps the background process under the iOS 50 MB cap so xhttp transports aren't killed by the system (the VPN doesn't drop). Enable-only (never overrides the user's manual choice) |
+| `no-limit-enabled` | — | `1` / `0` | — | (iOS) Set to `1` to enable the Network Extension memory-saving mode. Users can turn it off in the app settings |
 
 > All headers are case-insensitive (`profile-title` = `Profile-Title`).
 >

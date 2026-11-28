@@ -143,7 +143,7 @@ The profile field structure is described in [routing.md](routing.md#profile-stru
 
 ### Mechanism
 
-- The application checks all profiles with a `sourceURL` every 30 minutes
+- While the app runs, its scheduler checks profiles with a `sourceURL` every 15 minutes on Apple platforms and every 30 minutes on Android and Desktop
 - If more than `updateInterval` has passed since the last update (`sourceLastUpdated`) — the profile is re-downloaded
 - On update the following are preserved: the profile ID, `sourceURL`, `updateInterval`, geo file hashes
 - If the geo file URLs changed after the update — the geo files are re-downloaded automatically

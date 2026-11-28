@@ -4,7 +4,7 @@
 
 ## Формат
 
-HWID — строка в формате UUID (`8-4-4-4-12`, верхний регистр), производная от аппаратных характеристик устройства. Считается SHA-256 хеш от характеристик (с солью `incy_hwid_`), и его hex-дайджест форматируется в UUID. На всех платформах одинаково — 36 символов с дефисами, например `270DD26E-160D-4257-B8AC-654800E12F24`.
+HWID — строка в формате UUID (`8-4-4-4-12`, верхний регистр). Клиент форматирует первые 32 символа hex-дайджеста SHA-256 в UUID. Исходный идентификатор зависит от платформы. Формат на всех платформах одинаков — 36 символов с дефисами, например `270DD26E-160D-4257-B8AC-654800E12F24`.
 
 ## Генерация по платформам
 
@@ -29,8 +29,9 @@ deviceId = SHA256("androidId|manufacturer|model|brand|device|product|board|hardw
 hwid = hashToUuid(SHA256("incy_hwid_" + deviceId))   // hex → UUID 8-4-4-4-12
 ```
 
-**Результат:** UUID (36 символов, верхний регистр)
-**Хранение:** EncryptedSharedPreferences (сохраняется при переустановке)
+Если `ANDROID_ID` недоступен или непригоден, приложение один раз генерирует случайный `deviceId` для этой установки и вычисляет HWID из него. Очистка данных или переустановка может изменить такой HWID.
+
+**Хранение:** `deviceId` и HWID в EncryptedSharedPreferences.
 
 ### Desktop (Linux)
 
@@ -39,7 +40,7 @@ hwid = hashToUuid(SHA256("incy_hwid_" + deviceId))   // hex → UUID 8-4-4-4-12
 | Компонент | Источник |
 |---|---|
 | Machine ID | `/etc/machine-id` |
-| Hostname | `InetAddress.getLocalHost().hostName` |
+| Hostname | `HOSTNAME` или содержимое `/etc/hostname` |
 | OS | `System.getProperty("os.name")` |
 | Архитектура | `System.getProperty("os.arch")` |
 | Пользователь | `System.getProperty("user.name")` |
@@ -51,7 +52,7 @@ hwid = hashToUuid(SHA256("incy_hwid_" + deviceId))   // hex → UUID 8-4-4-4-12
 | Компонент | Источник |
 |---|---|
 | Machine GUID | `HKLM\SOFTWARE\Microsoft\Cryptography\MachineGuid` |
-| Hostname | `InetAddress.getLocalHost().hostName` |
+| Hostname | `COMPUTERNAME` |
 | OS | `System.getProperty("os.name")` |
 | Архитектура | `System.getProperty("os.arch")` |
 | Пользователь | `System.getProperty("user.name")` |
@@ -63,7 +64,7 @@ hwid = hashToUuid(SHA256("incy_hwid_" + deviceId))   // hex → UUID 8-4-4-4-12
 ```
 
 **Результат:** UUID (36 символов, верхний регистр)
-**Хранение:** файл `{configDir}/device_id`
+**Хранение:** исходный ID в `{configDir}/device_id`, итоговый HWID в `{configDir}/hwid`.
 
 ### iOS
 
@@ -81,7 +82,8 @@ hwid = hashToUuid(SHA256(raw))   // hex → UUID 8-4-4-4-12
 ```
 
 **Результат:** UUID (36 символов, верхний регистр)
-**Хранение:** Keychain (сохраняется даже при удалении приложения)
+
+Для iOS и tvOS при отсутствии Vendor ID используется случайный UUID как исходное значение. Приложение сохраняет итоговый HWID в Keychain и использует его, пока сохранённое значение доступно.
 
 > Формат одинаков на всех платформах — UUID из SHA-256 хеша. `shortHWID` (первые 8 символов) используется только для отображения.
 
@@ -106,7 +108,7 @@ x-device-model: <model>
 GET /api/subscription/config?h=<domainHash>&hwid=<sha256(hwid)>
 ```
 
-Сервер использует `hwidHash` для проверки, зарегистрировано ли устройство у данного провайдера, и принятия решения о выдаче premium-статуса в рамках [лимита устройств](premium-api.md#лимиты-устройств).
+Сервер ищет пару «`hwidHash` + хеш домена» и учитывает общий счётчик устройств провайдера при проверке [лимита устройств](premium-api.md#лимиты-устройств).
 
 ### Поле `hwidHash` в регистрации
 

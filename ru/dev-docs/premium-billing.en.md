@@ -1,25 +1,24 @@
 # Premium Billing
 
-The INCY Premium payment and subscription management system for providers.
+Buy, renew and manage INCY Premium as a provider.
 
 ## Overview
 
-Premium gives providers access to advanced features: domain management, push notifications, analytics, custom theme, and logo.
-
----
+Premium unlocks additional provider panel and INCY integration features. In [Billing](https://web.incy-panel.com/billing), you can see your plan, the price of a new order, your expiry date and payment history.
 
 ## Pricing
 
 | Parameter | Value |
 | --- | --- |
-| Base rate | **$0.06** per device per month |
-| Minimum | 100 devices |
-| Self-service | up to 10,000 devices |
-| Enterprise | 10,000+ devices (custom terms) |
+| Base rate | $0.06 per device per month |
+| Minimum purchase | 100 devices |
+| Standard panel range | Up to 10,000 devices. The order form shows the range available to your account. |
+
+The order total depends on the selected term, device limit and your account's rate. Review the total before confirming.
 
 ### Billing periods
 
-| Period | Discount |
+| Term | Discount |
 | --- | --- |
 | 1 month | — |
 | 3 months | 3% |
@@ -27,89 +26,66 @@ Premium gives providers access to advanced features: domain management, push not
 
 ### Enterprise
 
-For providers with more than 10,000 devices, custom terms are available:
-- Custom rate (below $0.06)
-- Priority support
-
-To get started: [premium@incy.cc](mailto:premium@incy.cc)
-
----
+Providers with more than 10,000 devices can get individual rates and priority support. Contact [premium@incy.cc](mailto:premium@incy.cc).
 
 ## Payment methods
 
-### SBP (Overpay)
+<span id="sbp-overpay"></span><span id="cryptocurrency-heleket"></span>
 
-Payment via the Faster Payments System in rubles. The USD→RUB rate is fixed.
+| Method | How it works |
+| --- | --- |
+| SBP via Kassai | The panel calculates the amount in rubles. Complete payment on the SBP page. |
+| Cryptocurrency via Payred | The invoice is in USD. Payred shows the available currencies and networks. |
+| Auction balance | Uses the available [auction balance](auction.md#balance) of the same linked Telegram account. |
 
-### Cryptocurrency (Heleket)
-
-Payment in USD via cryptocurrency (USDT, BTC, etc.).
-
----
+The form shows the methods available for your order. You can pay by SBP or cryptocurrency in the browser after signing in to the provider panel. The Mini App may open the external payment page in your browser. After payment, return to Billing and check your history. Include the invoice number when contacting [support](https://t.me/incydvp) about a payment.
 
 ## Account linking
 
-To pay through the Telegram bot, the provider links their account:
+1. Sign in and open [Billing](https://web.incy-panel.com/billing).
+2. Select **Link Telegram** in the Telegram section.
+3. Follow the link to [@incyhelperbot](https://t.me/incyhelperbot) and confirm the connection. Return to Billing to check the link status.
 
-1. Go to [web panel → Billing](https://web.incy-panel.com/billing)
-2. Click the **Sign in with Telegram** button (Telegram Login Widget)
-3. Confirm the link
+Linking gives the provider panel access to your auction balance and enables Telegram notifications. The Mini App uses a four-digit PIN to open your provider account. It prompts you to create one on first use. After linking Telegram, you can also set or change the PIN in the panel's security settings.
 
-After linking, payment is available through the bot: `/premium` or [t.me/incyhelperbot?start=premium](https://t.me/incyhelperbot?start=premium)
-
----
+When Premium is active and Telegram is linked, the bot adds a Premium group invitation to the payment receipt or linking confirmation. The **Premium group** button in the bot's private menu opens the group directly.
 
 ## Managing a subscription
 
 ### Renewal
 
-The provider chooses a period (1/3/6 months) → payment method → pays.
-The time is added to the current term (not from the moment of payment).
+Choose a term in Billing and pay for the order. For an active subscription, the purchased period extends the current expiry date. For an expired subscription, the new term starts when the payment is activated.
 
 ### Buying more devices
 
-Available only with an active subscription. The surcharge is calculated proportionally to the remaining time:
+With an active fixed-term plan and a device limit, choose the upgrade option, enter the number of extra devices and review the new limit. The price is prorated for the remaining term. The expiry date stays the same.
 
-```
-surcharge = (new_devices - current) × rate × (remaining_days / 30)
+```text
+upgrade cost = extra devices × monthly rate per device × (remaining term / 30 days)
 ```
 
-The subscription term does not change when buying more devices. The number of devices cannot be reduced.
+For plans with individual terms, the panel shows the available actions and asks you to confirm a new limit where required.
 
 ### Expiration notifications
 
-Automatic Telegram reminders: 7 days, 3 days, 1 day before, and on the day of expiration.
-
----
+The bot sends expiry reminders to your linked Telegram account. The up-to-date expiry date is available in Billing.
 
 ## Web panel: billing page
 
-Available at `/billing` in the web panel:
+- **Premium** — current plan, purchases, renewals, device upgrades and payment history.
+- **Auction** — [rounds, bids, balance and deadline verification](auction.md).
+- **Telegram** — link or unlink your Telegram account.
 
-- Current plan (devices, cost, expiration date, rate)
-- Telegram linking
-- Cost calculator (slider 100–10,000 devices)
-- Enterprise block (for >10,000)
-- Payment history
+## Referral program
 
----
+In the [Referral program](https://web.incy-panel.com/referral), you can copy a browser or Telegram invitation, check commission activity and request a withdrawal. The panel shows the terms and minimum withdrawal amount for your account.
 
 ## Administration
 
 ### Via the Telegram bot
 
-`/admin` → **Provider Billing** → enter Telegram ID:
-
-- View the provider card
-- Set the device count (no limits)
-- Set a custom rate
-- Enable/disable Enterprise
+The `/admin` command opens administrative tools, including provider records and individual billing terms.
 
 ### Via the web panel
 
-`/admin/providers` → select a provider:
-
-- Set Premium status and expiration date
-- Set the device limit
-- View Telegram linking
-- View the plan and last payment
+The [provider list](https://web.incy-panel.com/admin/providers) lets administrators review pricing, Premium status and expiry, the device limit, the last payment and the Telegram link.
