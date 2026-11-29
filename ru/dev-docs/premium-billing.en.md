@@ -12,7 +12,7 @@ Premium unlocks additional provider panel and INCY integration features. In [Bil
 | --- | --- |
 | Base rate | $0.06 per device per month |
 | Minimum purchase | 100 devices |
-| Standard panel range | Up to 10,000 devices. The order form shows the range available to your account. |
+| Self-service billing | Up to 1,000,000 devices |
 
 The order total depends on the selected term, device limit and your account's rate. Review the total before confirming.
 
