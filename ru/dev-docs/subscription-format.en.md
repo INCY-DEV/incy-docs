@@ -404,7 +404,7 @@ When refreshing a subscription, the app sends:
 | `User-Agent` | `INCY/<version>/<platform>` |
 | `Accept` | `*/*` |
 | `Accept-Language` | Device language tag (e.g. `ru-RU`) |
-| `Accept-Encoding` | iOS only: `gzip, deflate, br` |
+| `Accept-Encoding` | Android, Android TV, and Desktop: `gzip` (OkHttp decompresses the response automatically). iOS: `gzip, deflate, br`. |
 | `x-app-version` | App version |
 | `x-device-locale` | Device language |
 | `x-client` | `INCY` |
@@ -426,6 +426,8 @@ When HWID sending is enabled, additionally:
 ## Fallback hosts
 
 If the primary subscription host is unavailable (network/timeout/5xx/429), the client cycles through fallback hosts — the same path and token, only the host changes. On `404`/`410` (the provider deleted the subscription) no cycling happens. The fallback host list does not arrive via a header — it comes in the premium-config body (`settings.fallbackHosts`) — see [premium-api.md](premium-api.md).
+
+If the INCY API is temporarily unavailable, the client can continue using the saved subscription URL and known fallback hosts. If the device ID requirement cannot be refreshed, the client uses the user's setting and any cached requirement for that domain.
 
 ## Subscription URL migration
 
