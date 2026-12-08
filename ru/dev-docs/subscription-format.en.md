@@ -276,6 +276,22 @@ This is a **metadata fragment**, not a complete configuration: add `remarks` to 
 
 ---
 
+## Masking IP addresses in logs
+
+By default, the app displays the addresses written to the log. To partially mask IP addresses in Ferrum logs, add `maskAddress` to the `log` object of a full JSON configuration.
+
+```json
+{
+  "log": {
+    "maskAddress": "half"
+  }
+}
+```
+
+In a JSON subscription, set this option in each configuration that needs it. It applies to IPv4 and IPv6 in the core’s log entries. Domain names remain visible.
+
+---
+
 ## HTTP headers
 
 ### Subscription headers
