@@ -92,6 +92,7 @@ plugins:
             Пресет-иконки: Icon presets
             Админ-доступ по HWID: Admin HWID access
             Push-уведомления провайдера: Provider push notifications
+            API push-уведомлений: Push notification API
             Premium и биллинг: Premium & billing
             Premium биллинг: Premium billing
             VPN Аукцион: VPN Auction
@@ -114,6 +115,7 @@ nav:
       - Передача подписки на ТВ: tv-relay.md
       - HWID: hwid.md
       - Premium API: premium-api.md
+      - API push-уведомлений: push-api.md
       - Документация для ИИ (MCP): ai-mcp.md
   - Настройки провайдера:
       - Пресет-иконки: icon-presets.md

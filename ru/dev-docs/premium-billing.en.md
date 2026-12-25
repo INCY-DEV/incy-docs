@@ -26,7 +26,7 @@ The order total depends on the selected term, device limit and your account's ra
 
 ### Enterprise
 
-Providers with more than 10,000 devices can get individual rates and priority support. Contact [premium@incy.cc](mailto:premium@incy.cc).
+Providers with more than 10,000 devices can get individual rates, priority support, push notifications without moderation and the [Push notification API](push-api.md). Contact [premium@incy.cc](mailto:premium@incy.cc).
 
 ## Payment methods
 

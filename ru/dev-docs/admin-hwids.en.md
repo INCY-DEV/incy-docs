@@ -39,7 +39,7 @@ If the targeting specifies a **specific HWID** and that HWID is present in the `
 
 This is needed for debugging your own notifications: the provider sends a test to their own personal device and sees the result instantly.
 
-Use the full HWID in `targetSegment.hwid` to auto-approve a test. Other targets go through standard moderation unless INCY has separately authorized the account to send without it. See [Provider push notifications](provider-notifications.md).
+Use the full HWID in `targetSegment.hwid` to auto-approve a test. Other targets go through standard moderation unless the account may send without moderation. Enterprise accounts may, until INCY turns on review. See [Provider push notifications](provider-notifications.md).
 
 ---
 

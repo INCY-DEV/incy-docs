@@ -22,6 +22,7 @@ Technical documentation for integrating with the INCY app.
 - [Sending a subscription to TV](tv-relay.md) — pair a TV and import a subscription
 - [HWID](hwid.md) — hardware device identifier
 - [Premium API](premium-api.md) — encrypted provider config API, device limits, fallback domains (`fallbackHosts`)
+- [Push notification API](push-api.md) — send notifications from your own service with a key, for Enterprise
 - [Docs for AI (MCP)](ai-mcp.md) — access the reference from developer tools
 
 ### Provider settings

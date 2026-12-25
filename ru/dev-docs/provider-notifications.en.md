@@ -1,6 +1,8 @@
 # Provider Push Notifications
 
-Providers with active Premium can send push notifications to subscribers. Messages go through INCY moderation by default. Tests on the provider's own devices with an [admin HWID](admin-hwids.md) and messages from providers authorized by INCY to skip moderation are approved automatically.
+Providers with active Premium can send push notifications to subscribers. Messages go through INCY moderation by default. Messages skip moderation if the provider is on the [Enterprise](premium-billing.md#enterprise) plan and INCY has not turned on review for the account, if INCY has authorized the provider separately, or if they are tests on the provider's own devices with an [admin HWID](admin-hwids.md).
+
+On Enterprise, you can also send notifications from your own service: [Push notification API](push-api.md).
 
 ---
 
@@ -35,20 +37,20 @@ Providers with active Premium can send push notifications to subscribers. Messag
 | `forceTimer`    | `number?` | no       | Enterprise-only: show a modal dialog for N seconds (1-10)   |
 | `targetSegment` | `object?` | no       | Targeting parameters (below)                                |
 
-The panel sends `POST /api/notifications/send` with an `Idempotency-Key`. Retrying with the same key and parameters returns the existing record. Reusing the key with different parameters returns `409`. Submitting the same notification with a new key returns the existing record while it awaits moderation or for 10 minutes after creation.
+The panel sends `POST /api/notifications/send` with an `Idempotency-Key`. Retrying with the same key and parameters returns the existing record. Reusing the key with different parameters returns `409`. Submitting the same notification with a new key returns the existing record while it awaits moderation or for 10 minutes after creation. If the earlier one failed, a new notification is created.
 
 ### Targeting (`targetSegment`)
 
 | Field        | Type        | Description                                                              |
 |--------------|-------------|--------------------------------------------------------------------------|
 | `platform`   | `string`    | `all` \| `ios` \| `android` \| `linux` \| `windows` \| `macos`           |
-| `region`     | `string[]?` | Device locale in lowercase (e.g. `["ru", "by"]`)                       |
-| `domain`     | `string?`   | A specific provider subscription domain (if the provider has several)    |
+| `region`     | `string[]?` | Device locale in lowercase (e.g. `["ru", "en"]`)                       |
+| `domain`     | `string?`   | One or several provider domains, separated by commas. Without it: all domains |
 | `activeDays` | `number?`   | Only devices apparently active within the last N days                    |
-| `appVersion` | `string?`   | Only a specific app version (e.g. `"2.5.6"`)                             |
+| `appVersion` | `string?`   | Versions, ranges and bounds separated by commas, e.g. `"3.9.9, 4.0.0-4.0.7, >=4.0.8"`. [Syntax](push-api.md#app-versions) |
 | `hwid`       | `string?`   | A specific HWID. Enables [admin-HWID auto-approve](#auto-approve-via-admin-hwid) |
 
-When HWID is specified, the server looks up device records by full HWID or its SHA-256 hash across the provider's verified domains. Other segment filters do not apply in this mode. Without HWID, filters combine with logical **AND**. The domain filter narrows delivery when the selected domain's hash matches one of the provider's verified hashes. If no hash matches, the scope includes all the provider's verified domains.
+When HWID is specified, the server looks up device records by full HWID or its SHA-256 hash across the provider's verified domains. Other segment filters do not apply in this mode. Without HWID, filters combine with logical **AND**. The domain filter narrows delivery to the selected domains whose hashes are among the provider's verified hashes. If none matches, the scope includes all the provider's verified domains.
 
 ### Delivery
 
@@ -70,7 +72,7 @@ When the full `targetSegment.hwid` exactly matches an `adminHwids` entry for one
 
 Details: [admin-hwids.md](admin-hwids.md).
 
-For provider accounts with permission to send without moderation, delivery runs in the background.
+For accounts allowed to send without moderation, including Enterprise accounts without review turned on, delivery runs in the background.
 
 ---
 
