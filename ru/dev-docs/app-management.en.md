@@ -672,6 +672,7 @@ new-url: https://project-b.example.com/new-path/token?key=a%2Bb
 
 - The saved URL, final response URL after redirects/fallback and proposed URL must all use HTTPS without embedded credentials.
 - All three domains must be verified, not deleted and owned by **the same provider** in the panel. Premium status alone is not domain verification.
+- If both domains have a logo or a bot configured and they differ, the panel treats the domains as separate projects and declines the move. A domain without its own logo is compared by the account logo. The exception is a domain replacement saved in the panel. When one subscription server serves several projects, send the header only to users of the intended project.
 - The panel reads current domain records using SHA-256 hostname hashes. No subscription path, token or complete URL is sent for approval, and approval is not cached.
 - Same-host proposals, invalid URLs, collisions with another stored subscription and concurrent manual edits of the source URL prevent migration. In particular, a `new-url` changing only the path on the same host is ignored.
 - An offline/older panel or a rejected approval leaves the saved URL unchanged; a valid subscription refresh still proceeds. Empty or invalid subscription responses never migrate the URL.
